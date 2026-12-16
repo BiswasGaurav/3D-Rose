@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>I love you — 3D Typographic Rose</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Courier+Prime:ital@0;1&family=Dancing+Script:wght@500;600&family=Outfit:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="canvas-wrap">
+      <canvas id="rose-canvas"></canvas>
+    </div>
+
+    <!-- Subtle radial vignette overlay -->
+    <div id="vignette"></div>
+
+    <!-- Floating dedication keepsake (visible only when user adds one) -->
+    <aside id="keepsake-card" class="glass-card hidden" aria-live="polite">
+      <button id="keepsake-close" class="icon-mini" title="Hide card" aria-label="Hide dedication">&times;</button>
+      <div class="keepsake-to" id="keepsake-to"></div>
+      <p class="keepsake-msg" id="keepsake-msg"></p>
+      <div class="keepsake-from" id="keepsake-from"></div>
+    </aside>
+
+    <!-- Header UI -->
+    <header id="top-bar" class="ui-chrome">
+      <div class="brand">
+        <span class="brand-kicker" id="brand-kicker">Sculpted from &ldquo;I love you&rdquo; in 200 languages</span>
+        <h1>Three Words, Blooming</h1>
+      </div>
+
+      <div class="top-actions">
+        <div class="camera-pills" role="group" aria-label="Camera views">
+          <button class="pill-btn active" data-cam="full">Rose</button>
+          <button class="pill-btn" data-cam="heart">Heart</button>
+          <button class="pill-btn" data-cam="profile">Profile</button>
+          <button class="pill-btn" data-cam="macro">Macro</button>
+        </div>
+
+        <button id="btn-orbit" class="icon-btn active" title="Toggle auto-orbit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M21 12a9 9 0 1 1-3.2-6.9" />
+            <path d="M21 3v6h-6" />
+          </svg>
+          <span>Orbit</span>
+        </button>
+
+        <button id="btn-audio" class="icon-btn" title="Toggle ambient music & chimes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path class="sound-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+          </svg>
+          <span>Sound</span>
+        </button>
+
+        <button id="btn-note" class="icon-btn" title="Personalize a dedication note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+          <span>Dedicate</span>
+        </button>
+
+        <button id="btn-snap" class="icon-btn" title="Save high-res snapshot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+          <span>Save</span>
+        </button>
+
+        <button id="btn-pure" class="icon-btn" title="Pure Rose Mode (Press H)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Pure</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live language hover whisper -->
+    <div id="lang-whisper" class="lang-whisper ui-chrome opacity-zero" aria-live="polite">
+      <span id="lang-whisper-name"></span>
+      <span class="whisper-sep">&middot;</span>
+      <span id="lang-whisper-text"></span>
+    </div>
+
+    <!-- Gentle hint -->
+    <div id="hint-toast" class="ui-chrome">
+      Hover any petal to read its language &middot; Drag to orbit &middot; Scroll to zoom &middot; Click for heartbeat
+    </div>
+
+    <!-- Bottom Glass Control Dock -->
+    <footer id="control-dock" class="ui-chrome glass-dock">
+      <div class="dock-group bloom-group">
+        <label for="bloom-slider">
+          <span>Bud</span>
+          <span class="bloom-label">Bloom</span>
+        </label>
+        <input id="bloom-slider" type="range" min="0" max="1" step="0.002" value="1" />
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="dock-group">
+        <button id="btn-scatter" class="action-pill" title="Swirl 'I love you' words into a vortex and reform">
+          <span class="spark-dot"></span>
+          <span>Whisper Swirl</span>
+        </button>
+        <button id="btn-lang-mode" class="action-pill active" title="Switch between 200 world languages and English only">
+          <span>200 Languages</span>
+        </button>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="dock-group mood-group" role="group" aria-label="Color moods">
+        <span class="group-caption">Palette</span>
+        <div id="palette-swatches" class="swatch-row"></div>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="dock-group font-group">
+        <span class="group-caption">Script</span>
+        <div id="font-pills" class="font-row"></div>
+      </div>
+    </footer>
+
+    <!-- Pure Mode Restore Button -->
+    <button id="btn-restore-ui" class="restore-pill hidden" title="Show controls (H)">
+      Show Controls
+    </button>
+
+    <!-- Dedication Modal -->
+    <div id="note-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card glass-card">
+        <div class="modal-header">
+          <h2 id="modal-title">Personalize Your Rose</h2>
+          <button id="modal-close" class="icon-mini" aria-label="Close">&times;</button>
+        </div>
+        <p class="modal-sub">
+          Attach an intimate note to this 3D &ldquo;I love you&rdquo; rose, or copy a gift link with your chosen mood and script.
+        </p>
+        <form id="note-form">
+          <label class="field">
+            <span>For</span>
+            <input id="input-to" type="text" maxlength="48" placeholder="My favorite person..." />
+          </label>
+          <label class="field">
+            <span>Message</span>
+            <textarea id="input-msg" rows="3" maxlength="220" placeholder="Every petal here says what words barely hold..."></textarea>
+          </label>
+          <label class="field">
+            <span>From</span>
+            <input id="input-from" type="text" maxlength="48" placeholder="Yours always" />
+          </label>
+          <div class="modal-actions">
+            <button type="button" id="btn-copy-gift" class="btn-secondary">Copy Gift Link</button>
+            <button type="submit" class="btn-primary">Display on Rose</button>
+          </div>
+        </form>
+        <div id="copy-status" class="copy-status"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
